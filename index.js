@@ -1,7 +1,13 @@
 // ========================================
 // Configuration
 // ========================================
-const API_BASE = 'http://localhost:3001/api';
+const API_BASE =
+  window.AUTH_API_BASE ||
+  (window.location.protocol === 'file:' ||
+  ((window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') &&
+    window.location.port !== '3001')
+    ? 'http://localhost:3001/api'
+    : '/api');
 
 // ========================================
 // Utility Functions
@@ -179,6 +185,7 @@ function handleRegister(e) {
     .then(result => {
       if (result.success) {
         showToast('success', 'Registration Successful', result.message);
+        document.dispatchEvent(new CustomEvent('auth:register-success', { detail: result.user }));
         e.target.reset();
         // Switch to login view after successful registration
         document.getElementById('container').classList.remove('active');
@@ -218,6 +225,7 @@ function handleLogin(e) {
     .then(result => {
       if (result.success) {
         showToast('success', 'Welcome Back!', result.message);
+        document.dispatchEvent(new CustomEvent('auth:login-success', { detail: result.user }));
         e.target.reset();
       } else {
         showToast('error', 'Login Failed', result.message);

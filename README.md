@@ -153,6 +153,37 @@ app.use(cors({
 
 ---
 
+## Mobile Termux Host Setup
+
+Run and host this project directly from an Android device using Termux.
+
+### 1. Install Required Packages
+```bash
+pkg update && pkg upgrade -y
+pkg install git nodejs -y
+```
+
+### 2. Clone & Install Dependencies
+```bash
+git clone https://github.com/amirhamajajahagirdar/login-using-html.git
+cd login-using-html/backend
+npm install
+```
+
+### 3. Start the Server
+```bash
+# Optional: prevent Android from sleeping the Termux process
+termux-wake-lock
+
+npm start
+```
+
+### 4. Open the App
+- **On the same phone:** Open `http://localhost:3001` in your mobile browser.
+- **From another device on the same Wi-Fi / hotspot:** Find your phone's IP address (`ip addr show wlan0` or `ifconfig`) and open `http://<PHONE_IP>:3001`. Because [index.js](index.js) automatically uses `/api` when served by the backend, login and registration work over LAN without changing `API_BASE`.
+
+---
+
 ## CSV Data Format
 
 `backend/data/users.csv`:

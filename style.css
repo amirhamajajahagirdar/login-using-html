@@ -2,107 +2,94 @@
   margin: 0;
   padding: 0;
   box-sizing: border-box;
+  font-family: 'Poppins', sans-serif;
 }
 
 body {
-  font-family: 'Poppins', sans-serif;
-  min-height: 100vh;
   display: flex;
   justify-content: center;
   align-items: center;
+  min-height: 100vh;
   background: linear-gradient(90deg, #e2e2e2, #c9d6ff);
-}
-
-/* ===== Color System (WCAG AA Compliant) ===== */
-:root {
-  --primary: #3a5bd9;           /* Primary blue - 5.1:1 on white */
-  --primary-hover: #2d4bc4;     /* Hover state */
-  --primary-light: #e8ecfa;     /* Light bg for focus */
-  --text-primary: #1a1a2e;      /* Main text - 12.6:1 on white */
-  --text-secondary: #4a4a6a;    /* Secondary text - 7.2:1 on white */
-  --text-muted: #6b6b8a;        /* Muted/placeholder - 4.6:1 on #eee */
-  --input-bg: #f0f0f5;          /* Input background */
-  --input-border: #d0d0e0;      /* Input border focus */
-  --white: #ffffff;
-  --shadow-color: rgba(58, 91, 217, 0.35);
-  --shadow-color-strong: rgba(58, 91, 217, 0.5);
-  --toggle-bg: rgba(0, 0, 0, 0.15);      /* Semi-transparent bg for toggle panels */
-  --toggle-bg-hover: rgba(0, 0, 0, 0.25);
 }
 
 .container {
   position: relative;
   width: 850px;
   height: 550px;
-  background: var(--white);
+  background: #fff;
   border-radius: 30px;
-  box-shadow: 0 0 30px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 0 30px rgba(0, 0, 0, 0.2);
+  margin: 20px;
   overflow: hidden;
 }
 
 /* Form Boxes */
 .form-box {
   position: absolute;
+  right: 0;
   width: 50%;
   height: 100%;
-  padding: 40px;
+  background: #fff;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  transition: 1.8s ease-in-out;
+  align-items: center;
+  color: #333;
+  text-align: center;
+  padding: 40px;
+  z-index: 1;
+  transition: 0.6s ease-in-out 1.2s, visibility 0s 1s;
 }
 
-.form-box.login {
-  left: 50%;
-  z-index: 2;
+.container.active .form-box {
+  right: 50%;
 }
 
 .form-box.register {
-  left: 0;
-  z-index: 1;
-  opacity: 0;
-  pointer-events: none;
+  visibility: hidden;
+}
+
+.container.active .form-box.register {
+  visibility: visible;
+}
+
+.container.active .form-box.login {
+  visibility: hidden;
+}
+
+.form-box form {
+  width: 100%;
 }
 
 .form-box h2 {
-  color: var(--text-primary);
   font-size: 36px;
   font-weight: 700;
-  margin-bottom: 30px;
-  text-align: center;
+  color: #333;
+  margin-bottom: 20px;
 }
 
 /* Input Groups */
 .input-group {
   position: relative;
-  margin-bottom: 20px;
+  margin: 20px 0;
 }
 
 .input-group input {
   width: 100%;
   padding: 13px 50px 13px 20px;
-  background: var(--input-bg);
-  border: 2px solid transparent;
+  background: #eee;
   border-radius: 8px;
+  border: none;
   outline: none;
   font-size: 16px;
-  font-family: 'Poppins', sans-serif;
-  color: var(--text-primary);
-  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+  color: #333;
+  font-weight: 500;
 }
 
 .input-group input::placeholder {
-  color: var(--text-muted);
-}
-
-.input-group input:hover {
-  background: #e8e8f0;
-}
-
-.input-group input:focus {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px var(--primary-light);
-  background: var(--white);
+  color: #888;
+  font-weight: 400;
 }
 
 .input-group .input-icon {
@@ -110,70 +97,43 @@ body {
   right: 20px;
   top: 50%;
   transform: translateY(-50%);
-  color: var(--text-muted);
+  color: #888;
   pointer-events: none;
-  transition: color 0.2s;
-}
-
-.input-group input:focus + .input-icon,
-.input-group:focus-within .input-icon {
-  color: var(--primary);
 }
 
 /* Forgot Password Link */
 .forgot-password {
   display: block;
-  text-align: right;
-  margin: -10px 0 20px;
-  font-size: 14px;
-  color: var(--primary);
+  margin: -5px 0 20px;
+  font-size: 14.5px;
+  color: #333;
   text-decoration: none;
-  font-weight: 500;
 }
 
 .forgot-password:hover {
   text-decoration: underline;
-  color: var(--primary-hover);
 }
 
 /* Submit Button */
 .submit-btn {
   width: 100%;
   height: 48px;
-  background: var(--primary);
+  background: #7494ec;
   border-radius: 8px;
-  color: var(--white);
-  font-weight: 600;
-  font-size: 16px;
-  font-family: 'Poppins', sans-serif;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
   border: none;
   cursor: pointer;
-  box-shadow: 0 4px 15px var(--shadow-color);
-  transition: background 0.3s, transform 0.2s, box-shadow 0.3s;
-}
-
-.submit-btn:hover {
-  background: var(--primary-hover);
-  box-shadow: 0 6px 20px var(--shadow-color-strong);
-}
-
-.submit-btn:active {
-  transform: scale(0.98);
-}
-
-.submit-btn:focus {
-  outline: none;
-  box-shadow: 0 0 0 3px var(--primary-light), 0 4px 15px var(--shadow-color);
+  font-size: 16px;
+  color: #fff;
+  font-weight: 600;
 }
 
 /* Toggle Box - Curved Sliding Panel */
 .toggle-box {
   position: absolute;
-  top: 0;
-  left: 0;
   width: 100%;
   height: 100%;
-  overflow: hidden;
+  pointer-events: none;
 }
 
 .toggle-box::before {
@@ -182,7 +142,7 @@ body {
   left: -250%;
   width: 300%;
   height: 100%;
-  background: var(--primary);
+  background: #7494ec;
   border-radius: 150px;
   z-index: 2;
   transition: 1.8s ease-in-out;
@@ -198,52 +158,49 @@ body {
   position: absolute;
   width: 50%;
   height: 100%;
-  color: var(--white);
-  z-index: 3;
+  color: #fff;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
   text-align: center;
   padding: 40px;
-  transition: 1.8s ease-in-out;
-  background: var(--toggle-bg);
-  backdrop-filter: blur(4px);
+  z-index: 2;
+  pointer-events: auto;
+  transition: 0.6s ease-in-out;
 }
 
 .toggle-left {
   left: 0;
-}
-
-.toggle-right {
-  left: 50%;
+  transition-delay: 1.2s;
 }
 
 .container.active .toggle-left {
   left: -50%;
-  opacity: 0;
-  pointer-events: none;
+  transition-delay: 0.6s;
+}
+
+.toggle-right {
+  right: -50%;
+  transition-delay: 0.6s;
 }
 
 .container.active .toggle-right {
-  left: 50%;
+  right: 0;
+  transition-delay: 1.2s;
 }
 
 .toggle-left h2,
 .toggle-right h2 {
   font-size: 36px;
   font-weight: 700;
-  margin-bottom: 15px;
-  color: var(--white);
+  margin-bottom: 10px;
 }
 
 .toggle-left p,
 .toggle-right p {
-  font-size: 16px;
-  margin-bottom: 30px;
-  opacity: 0.95;
-  line-height: 1.5;
-  color: var(--white);
+  font-size: 14.5px;
+  margin-bottom: 20px;
 }
 
 /* Toggle Buttons */
@@ -251,139 +208,68 @@ body {
   width: 160px;
   height: 46px;
   background: transparent;
-  border: 2px solid var(--white);
+  border: 2px solid #fff;
   border-radius: 8px;
-  color: var(--white);
-  font-weight: 600;
+  box-shadow: none;
+  color: #fff;
   font-size: 16px;
-  font-family: 'Poppins', sans-serif;
+  font-weight: 600;
   cursor: pointer;
-  transition: background 0.3s, color 0.3s, border-color 0.3s;
-}
-
-.toggle-btn:hover {
-  background: var(--white);
-  color: var(--primary);
-  border-color: var(--white);
-}
-
-.toggle-btn:focus {
-  outline: none;
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.5);
-}
-
-/* Active State Transitions */
-.container.active .form-box.login {
-  left: 100%;
-  z-index: 1;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.container.active .form-box.register {
-  left: 50%;
-  z-index: 2;
-  opacity: 1;
-  pointer-events: auto;
 }
 
 /* Mobile Responsiveness */
 @media screen and (max-width: 650px) {
   .container {
-    width: 100%;
-    height: auto;
-    min-height: 100vh;
-    border-radius: 0;
-    box-shadow: none;
+    height: calc(100vh - 40px);
   }
 
   .form-box {
-    position: relative;
+    bottom: 0;
     width: 100%;
-    height: auto;
-    min-height: 50vh;
-    padding: 40px 30px;
-    transition: 0.6s ease-in-out;
+    height: 70%;
+    padding: 30px;
   }
 
-  .form-box.login {
-    left: 0;
-  }
-
-  .form-box.register {
-    left: 0;
-    opacity: 0;
-    pointer-events: none;
-    position: absolute;
-    top: 0;
-  }
-
-  .container.active .form-box.login {
-    left: 0;
-    opacity: 0;
-    pointer-events: none;
-    position: absolute;
-    top: 0;
-  }
-
-  .container.active .form-box.register {
-    position: relative;
-    opacity: 1;
-    pointer-events: auto;
-  }
-
-  .toggle-box {
-    position: relative;
-    height: auto;
+  .container.active .form-box {
+    right: 0;
+    bottom: 30%;
   }
 
   .toggle-box::before {
     left: 0;
-    top: -250%;
+    top: -270%;
     width: 100%;
     height: 300%;
-    border-radius: 0 0 150px 150px;
-    transition: 0.6s ease-in-out;
+    border-radius: 20vw;
   }
 
   .container.active .toggle-box::before {
     left: 0;
-    top: 50%;
+    top: 70%;
   }
 
   .toggle-left,
   .toggle-right {
-    position: relative;
     width: 100%;
-    height: auto;
-    min-height: 50vh;
-    padding: 40px 30px;
-    transition: 0.6s ease-in-out;
-    background: var(--toggle-bg);
-    backdrop-filter: blur(4px);
+    height: 30%;
+    padding: 20px;
   }
 
   .toggle-left {
-    left: 0;
-    top: 0;
-  }
-
-  .toggle-right {
-    left: 0;
     top: 0;
   }
 
   .container.active .toggle-left {
     left: 0;
-    top: -100%;
-    opacity: 0;
-    pointer-events: none;
+    top: -30%;
+  }
+
+  .toggle-right {
+    right: 0;
+    bottom: -30%;
   }
 
   .container.active .toggle-right {
-    left: 0;
-    top: 0;
-    opacity: 1;
-    pointer-events: auto;
+    bottom: 0;
   }
 }
