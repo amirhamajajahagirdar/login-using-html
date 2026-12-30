@@ -1,155 +1,83 @@
 # User Authentication System
 
-A modern, animated split-card login/registration interface with a Node.js/Express backend storing users in CSV format.
+A modern, animated split-card login and registration interface with a Node.js/Express backend, SQLite storage, `bcryptjs` password hashing, and `HttpOnly` JWT session cookies.
 
 ## Features
 
 ### Frontend
-- **Animated Split-Card Layout** — Curved sliding panel transitions (1.8s ease-in-out)
+- **Animated Split-Card Layout** — Curved sliding panel transitions (`1.8s ease-in-out`)
 - **Dual Forms** — Login (default) and Register forms with smooth transitions
-- **WCAG AA Compliant** — All color contrasts meet accessibility standards (5.1:1 minimum)
-- **Responsive Design** — Stacks vertically on mobile (≤650px)
-- **Poppins Font** — Clean, modern typography
-- **Toast Notifications** — Success/error feedback without blocking UI
-- **Keyboard Accessible** — Focus states, semantic HTML
+- **Password Visibility Toggle** — Eye-icon toggle on login and registration password fields
+- **Logged-In Dashboard** — Placeholder [dashboard.html](dashboard.html) showing session info, Logout, and **Hold 5s to Delete Account** with a **3s bottom Undo** bar
+- **Responsive Design** — Stacks vertically on mobile (`<= 650px`)
+- **XSS-Safe Toast Notifications** — Friendly feedback without blocking UI
+- **Keyboard Accessible** — `inert` management on hidden panels and `:focus-visible` outlines
 
 ### Backend
-- **REST API** — `/api/register`, `/api/login` endpoints
-- **CSV Storage** — Persistent user data in `backend/data/users.csv`
-- **CORS Enabled** — Works with Cloudflare Tunnel, ngrok, etc.
-- **Environment Config** — Port configurable via `.env`
-- **Duplicate Prevention** — Email uniqueness enforced
+- **REST API** — `/api/register`, `/api/login`, `/api/logout`, `/api/me`, `/api/account`, `/api/forgot-password`
+- **SQLite Storage** — Built-in `node:sqlite` database at `backend/data/auth.db`
+- **Security** — `bcryptjs` password hashing, `HttpOnly` JWT cookies, rate limiting, server-side validation
+- **Live Terminal Activity Logs** — Timestamped logs for registrations, login attempts, active users, logouts, account deletions, and errors
 
 ---
 
 ## Project Structure
 
 ```
-WEB/
-├── index.html          # Frontend markup (split-card layout)
-├── style.css           # All styling (animations, responsive, themes)
-├── index.js            # Frontend logic (API calls, toasts, validation)
-├── backend/
-│   ├── server.js       # Express server
-│   ├── package.json    # Dependencies
-│   ├── .env            # PORT=3001
-│   └── data/
-│       └── users.csv   # Auto-generated user database
+login-using-html/
+├── index.html             # Frontend markup (split-card layout)
+├── dashboard.html         # Placeholder logged-in page (Logout + 5s Hold Delete + 3s Undo)
+├── style.css              # All styling (animations, responsive, focus states)
+├── index.js               # Frontend logic (API calls, XSS-safe toasts, validation)
+├── package.json           # Root scripts (npm start)
+└── backend/
+    ├── server.js          # Express server + SQLite + JWT auth + activity logs
+    ├── package.json       # Backend dependencies
+    ├── .env.example       # Sample environment config
+    └── data/
+        └── auth.db        # Auto-generated SQLite database
 ```
 
 ---
 
-## Quick Start
+## Quick Start (PC)
 
-### 1. Install Backend Dependencies
+### 1. Install Dependencies
 ```bash
-cd backend
-npm install
+npm run install:backend
+# or
+cd backend && npm install
 ```
 
-### 2. Start Backend Server
+### 2. Configure Environment (Optional)
+Copy `backend/.env.example` to `backend/.env` to keep login sessions valid across server restarts:
+```env
+PORT=3001
+JWT_SECRET=change-this-to-a-long-random-secret
+NODE_ENV=development
+ALLOWED_ORIGINS=
+```
+
+### 3. Start Server & Open App
 ```bash
 npm start
-# or
-node server.js
 ```
-Server runs at `http://localhost:3001` (configurable via `.env`)
-
-### 3. Open Frontend
-Open `index.html` directly in a browser, or serve it:
-```bash
-# From WEB directory
-npx serve .
-# or
-python3 -m http.server 8000
-```
+Open **`http://localhost:3001`** in your browser.
 
 ---
 
 ## API Endpoints
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `POST` | `/api/register` | Register new user |
-| `POST` | `/api/login` | Login existing user |
-| `GET` | `/api/users` | List all users (debug) |
-| `GET` | `/api/health` | Health check |
-
-### Request/Response Examples
-
-**Register**
-```bash
-curl -X POST http://localhost:3001/api/register \
-  -H "Content-Type: application/json" \
-  -d '{"name":"John Doe","email":"john@example.com","password":"secret123"}'
-```
-```json
-{
-  "success": true,
-  "message": "Registration successful!",
-  "user": {"name":"John Doe","email":"john@example.com","password":"secret123"}
-}
-```
-
-**Login**
-```bash
-curl -X POST http://localhost:3001/api/login \
-  -H "Content-Type: application/json" \
-  -d '{"email":"john@example.com","password":"secret123"}'
-```
-```json
-{
-  "success": true,
-  "message": "Welcome Back! Welcome John Doe",
-  "user": {"name":"John Doe","email":"john@example.com","password":"secret123"}
-}
-```
-
----
-
-## Configuration
-
-### Backend (`.env`)
-```env
-PORT=3001
-NODE_ENV=development
-```
-
-### Frontend (`index.js`)
-```javascript
-const API_BASE = 'http://localhost:3001/api';
-// Change for production:
-// const API_BASE = 'https://your-domain.com/api';
-```
-
----
-
-## Cloudflare Tunnel Deployment
-
-### 1. Start Backend
-```bash
-cd backend && npm start
-```
-
-### 2. Create Tunnel
-```bash
-cloudflared tunnel --url http://localhost:3001
-```
-
-### 3. Update Frontend API Base
-Edit `index.js`:
-```javascript
-const API_BASE = 'https://your-tunnel.trycloudflare.com/api';
-```
-
-### 4. (Optional) Restrict CORS
-In `backend/server.js`:
-```javascript
-app.use(cors({
-  origin: 'https://your-tunnel.trycloudflare.com',
-  credentials: true
-}));
-```
+| Method | Endpoint | Auth | Description |
+|--------|----------|------|-------------|
+| `POST` | `/api/register` | Public | Register a new user |
+| `POST` | `/api/login` | Public | Login & set `HttpOnly` session cookie |
+| `POST` | `/api/logout` | Public | Clear session cookie |
+| `GET` | `/api/me` | Cookie | Get current logged-in user |
+| `DELETE` | `/api/account` | Cookie | Delete current user account |
+| `POST` | `/api/forgot-password` | Public | Request password reset |
+| `GET` | `/api/users` | Cookie | List registered users (no password hashes) |
+| `GET` | `/api/health` | Public | Server & database health check |
 
 ---
 
@@ -180,43 +108,89 @@ npm start
 
 ### 4. Open the App
 - **On the same phone:** Open `http://localhost:3001` in your mobile browser.
-- **From another device on the same Wi-Fi / hotspot:** Find your phone's IP address (`ip addr show wlan0` or `ifconfig`) and open `http://<PHONE_IP>:3001`. Because [index.js](index.js) automatically uses `/api` when served by the backend, login and registration work over LAN without changing `API_BASE`.
+- **From another device on the same Wi-Fi / hotspot:** Find your phone's IP address (`ip addr show wlan0` or `ifconfig`) and open `http://<PHONE_IP>:3001`. Because `index.js` automatically uses `/api` when served by the backend, login and registration work over LAN without changing `API_BASE`.
 
 ---
 
-## CSV Data Format
+## Monitoring the SQLite Database (Without Terminal Logs)
 
-`backend/data/users.csv`:
-```csv
-Name,Email,Password
-John Doe,john@example.com,secret123
-Jane Smith,jane@example.com,password456
+The database is stored at `backend/data/auth.db` (timestamps in `created_at` are stored in UTC).
+
+### On Windows / macOS / Linux PC
+- **VS Code Extension:** Install **SQLite Viewer** and click `backend/data/auth.db` in the Explorer.
+- **DB Browser for SQLite (Desktop GUI):**
+  ```powershell
+  winget install DBBrowserForSQLite.DBBrowserForSQLite
+  ```
+  Open `backend/data/auth.db` → **Browse Data** → click **Refresh** to view live changes.
+- **Web Dashboard (`sqlite-web`):**
+  ```powershell
+  pip install sqlite-web
+  sqlite_web backend/data/auth.db
+  ```
+  Open `http://127.0.0.1:8080`.
+
+### On Mobile Host (Termux)
+1. Keep your server running in **Tab 1** (`npm start`).
+2. Swipe from the left edge of Termux and tap **New Session** to open **Tab 2**.
+3. Start **`sqlite-web`** in Tab 2:
+   ```bash
+   pkg install python -y
+   pip install sqlite-web
+   sqlite_web ~/login-using-html/backend/data/auth.db -H 0.0.0.0 -p 8080
+   ```
+4. Open **`http://localhost:8080`** in your phone's browser to view and refresh the `users` table visually.
+
+*(CLI alternative in Tab 2: `pkg install sqlite -y`, then `sqlite3 ~/login-using-html/backend/data/auth.db "SELECT id, name, email, created_at FROM users;"`)*
+
+---
+
+## Reusing in Other Projects
+
+`index.js` dispatches `CustomEvent`s on `document` when authentication succeeds:
+
+```javascript
+// Prevent default redirect to dashboard.html and handle routing yourself
+document.addEventListener('auth:login-success', (e) => {
+  e.preventDefault();
+  console.log('Logged in user:', e.detail); // { id, name, email }
+  window.location.href = '/your-app-home';
+});
+
+document.addEventListener('auth:register-success', (e) => {
+  console.log('Registered user:', e.detail);
+});
+```
+
+You can also override the API URL before loading `index.js`:
+
+```html
+<script>window.AUTH_API_BASE = 'https://api.example.com/api';</script>
+<script src="index.js"></script>
 ```
 
 ---
 
-## Color System (WCAG AA)
+## Cloudflare Tunnel Deployment
 
-| Token | Hex | Usage | Contrast on White |
-|-------|-----|-------|-------------------|
-| `--primary` | `#3a5bd9` | Buttons, links, focus rings | **5.1:1** ✓ |
-| `--text-primary` | `#1a1a2e` | Headings, body text | **12.6:1** ✓ |
-| `--text-secondary` | `#4a4a6a` | Labels, secondary text | **7.2:1** ✓ |
-| `--text-muted` | `#6b6b8a` | Placeholders | **4.6:1** on `#f0f0f5` ✓ |
-| `--input-bg` | `#f0f0f5` | Input backgrounds | — |
+### 1. Start Backend
+```bash
+npm start
+```
 
----
+### 2. Create Tunnel
+```bash
+cloudflared tunnel --url http://localhost:3001
+```
 
-## Browser Support
-
-- Chrome 80+
-- Firefox 75+
-- Safari 13.1+
-- Edge 80+
+### 3. (Optional) Restrict CORS
+In `backend/.env`:
+```env
+ALLOWED_ORIGINS=https://your-tunnel.trycloudflare.com
+```
 
 ---
 
 ## License
 
-MIT — Free for personal and commercial use.# WEB
-# WEB
+MIT — Free for personal and commercial use.

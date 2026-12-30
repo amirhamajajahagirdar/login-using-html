@@ -14,14 +14,15 @@ const API_BASE =
 // ========================================
 
 /**
- * Show toast notification
+ * Show accessible toast notification (XSS-safe via textContent)
  */
 function showToast(type, title, message) {
-  // Remove existing toast container if any
   let container = document.getElementById('toast-container');
   if (!container) {
     container = document.createElement('div');
     container.id = 'toast-container';
+    container.setAttribute('role', 'status');
+    container.setAttribute('aria-live', 'polite');
     container.style.cssText = `
       position: fixed;
       top: 20px;
@@ -34,7 +35,6 @@ function showToast(type, title, message) {
     document.body.appendChild(container);
   }
 
-  const toast = document.createElement('div');
   const colors = {
     success: { bg: '#d1fae5', border: '#059669', icon: '#059669' },
     error: { bg: '#fee2e2', border: '#dc2626', icon: '#dc2626' },
@@ -50,41 +50,60 @@ function showToast(type, title, message) {
     info: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>'
   };
 
-  toast.innerHTML = `
-    <div style="
-      display: flex;
-      align-items: flex-start;
-      gap: 12px;
-      padding: 16px 20px;
-      background: ${c.bg};
-      border-left: 4px solid ${c.border};
-      border-radius: 8px;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-      min-width: 300px;
-      max-width: 400px;
-      animation: slideIn 0.3s ease;
-    ">
-      <div style="color: ${c.icon}; flex-shrink: 0;">${icons[type]}</div>
-      <div style="flex: 1; min-width: 0;">
-        <div style="font-weight: 600; color: #1f2937; font-size: 14px;">${title}</div>
-        <div style="color: #4b5563; font-size: 13px; margin-top: 2px;">${message}</div>
-      </div>
-      <button onclick="this.parentElement.parentElement.remove()" style="
-        background: none;
-        border: none;
-        color: #9ca3af;
-        cursor: pointer;
-        padding: 4px;
-        flex-shrink: 0;
-      ">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-      </button>
-    </div>
+  const toast = document.createElement('div');
+  const card = document.createElement('div');
+  card.style.cssText = `
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px 20px;
+    background: ${c.bg};
+    border-left: 4px solid ${c.border};
+    border-radius: 8px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    min-width: 300px;
+    max-width: 400px;
+    animation: slideIn 0.3s ease;
   `;
 
+  const iconEl = document.createElement('div');
+  iconEl.style.cssText = `color: ${c.icon}; flex-shrink: 0;`;
+  iconEl.innerHTML = icons[type] || icons.info;
+
+  const textWrap = document.createElement('div');
+  textWrap.style.cssText = 'flex: 1; min-width: 0;';
+
+  const titleEl = document.createElement('div');
+  titleEl.style.cssText = 'font-weight: 600; color: #1f2937; font-size: 14px;';
+  titleEl.textContent = title;
+
+  const msgEl = document.createElement('div');
+  msgEl.style.cssText = 'color: #4b5563; font-size: 13px; margin-top: 2px;';
+  msgEl.textContent = message;
+
+  textWrap.appendChild(titleEl);
+  textWrap.appendChild(msgEl);
+
+  const closeBtn = document.createElement('button');
+  closeBtn.type = 'button';
+  closeBtn.setAttribute('aria-label', 'Close notification');
+  closeBtn.style.cssText = `
+    background: none;
+    border: none;
+    color: #9ca3af;
+    cursor: pointer;
+    padding: 4px;
+    flex-shrink: 0;
+  `;
+  closeBtn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
+  closeBtn.addEventListener('click', () => toast.remove());
+
+  card.appendChild(iconEl);
+  card.appendChild(textWrap);
+  card.appendChild(closeBtn);
+  toast.appendChild(card);
   container.appendChild(toast);
 
-  // Auto remove after 5 seconds
   setTimeout(() => {
     if (toast.parentElement) {
       toast.style.animation = 'slideIn 0.3s ease reverse';
@@ -93,12 +112,14 @@ function showToast(type, title, message) {
   }, 5000);
 }
 
-// Add slideIn animation
 const style = document.createElement('style');
 style.textContent = `
   @keyframes slideIn {
     from { opacity: 0; transform: translateX(100%); }
     to { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes spin {
+    to { transform: rotate(360deg); }
   }
 `;
 document.head.appendChild(style);
@@ -125,30 +146,14 @@ function setButtonLoading(button, loading) {
   }
 }
 
-const spinStyle = document.createElement('style');
-spinStyle.textContent = `
-  @keyframes spin {
-    to { transform: rotate(360deg); }
-  }
-`;
-document.head.appendChild(spinStyle);
-
 // ========================================
 // API Calls
 // ========================================
-async function registerUser(data) {
-  const response = await fetch(`${API_BASE}/register`, {
+async function postJSON(endpoint, data) {
+  const response = await fetch(`${API_BASE}${endpoint}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(data)
-  });
-  return response.json();
-}
-
-async function loginUser(data) {
-  const response = await fetch(`${API_BASE}/login`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
     body: JSON.stringify(data)
   });
   return response.json();
@@ -164,7 +169,6 @@ function handleRegister(e) {
   const email = document.getElementById('regemail').value.trim();
   const password = document.getElementById('regpassword').value;
 
-  // Validation
   if (!name) {
     showToast('error', 'Validation Error', 'Name is required');
     return;
@@ -181,14 +185,17 @@ function handleRegister(e) {
   const submitBtn = e.target.querySelector('.submit-btn');
   setButtonLoading(submitBtn, true);
 
-  registerUser({ name, email, password })
+  postJSON('/register', { name, email, password })
     .then(result => {
       if (result.success) {
         showToast('success', 'Registration Successful', result.message);
         document.dispatchEvent(new CustomEvent('auth:register-success', { detail: result.user }));
         e.target.reset();
-        // Switch to login view after successful registration
-        document.getElementById('container').classList.remove('active');
+        if (typeof setActiveState === 'function') {
+          setActiveState(false);
+        } else {
+          document.getElementById('container').classList.remove('active');
+        }
       } else {
         showToast('error', 'Registration Failed', result.message);
       }
@@ -208,7 +215,6 @@ function handleLogin(e) {
   const email = document.getElementById('loginemail').value.trim();
   const password = document.getElementById('loginpassword').value;
 
-  // Validation
   if (!email || !isValidEmail(email)) {
     showToast('error', 'Validation Error', 'Please enter a valid email');
     return;
@@ -221,12 +227,21 @@ function handleLogin(e) {
   const submitBtn = e.target.querySelector('.submit-btn');
   setButtonLoading(submitBtn, true);
 
-  loginUser({ email, password })
+  postJSON('/login', { email, password })
     .then(result => {
       if (result.success) {
         showToast('success', 'Welcome Back!', result.message);
-        document.dispatchEvent(new CustomEvent('auth:login-success', { detail: result.user }));
+        const event = new CustomEvent('auth:login-success', {
+          detail: result.user,
+          cancelable: true
+        });
+        const shouldRedirect = document.dispatchEvent(event);
         e.target.reset();
+        if (shouldRedirect) {
+          setTimeout(() => {
+            window.location.href = 'dashboard.html';
+          }, 500);
+        }
       } else {
         showToast('error', 'Login Failed', result.message);
       }
@@ -240,22 +255,56 @@ function handleLogin(e) {
     });
 }
 
+function handleForgotPassword(e) {
+  e.preventDefault();
+  const email = document.getElementById('loginemail').value.trim();
+
+  if (!email || !isValidEmail(email)) {
+    showToast('info', 'Forgot Password', 'Enter your email address above, then click Forgot Password?');
+    document.getElementById('loginemail').focus();
+    return;
+  }
+
+  postJSON('/forgot-password', { email })
+    .then(result => {
+      showToast(result.success ? 'info' : 'error', 'Password Reset', result.message);
+    })
+    .catch(error => {
+      console.error('Forgot password error:', error);
+      showToast('error', 'Connection Error', 'Unable to connect to server. Please try again.');
+    });
+}
+
 // ========================================
 // Initialize Event Listeners
 // ========================================
 document.addEventListener('DOMContentLoaded', () => {
-  // Register form
   const registerForm = document.getElementById('register-form');
   if (registerForm) {
     registerForm.addEventListener('submit', handleRegister);
   }
 
-  // Login form
   const loginForm = document.getElementById('login-form');
   if (loginForm) {
     loginForm.addEventListener('submit', handleLogin);
   }
 
-  console.log('Auth system initialized');
-  console.log('API Base:', API_BASE);
+  const forgotLink = document.getElementById('forgot-password-link');
+  if (forgotLink) {
+    forgotLink.addEventListener('click', handleForgotPassword);
+  }
+
+  const eyeOpenSVG = '<svg class="eye-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>';
+  const eyeClosedSVG = '<svg class="eye-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>';
+
+  document.querySelectorAll('.toggle-password').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const input = document.getElementById(btn.dataset.target);
+      if (!input) return;
+      const isHidden = input.type === 'password';
+      input.type = isHidden ? 'text' : 'password';
+      btn.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+      btn.innerHTML = isHidden ? eyeClosedSVG : eyeOpenSVG;
+    });
+  });
 });

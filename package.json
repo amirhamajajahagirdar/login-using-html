@@ -1,0 +1,9 @@
+{
+  "name": "login-using-html",
+  "version": "1.0.0",
+  "description": "Animated split-card login & registration system with SQLite + JWT auth",
+  "scripts": {
+    "start": "npm --prefix backend start",
+    "install:backend": "npm --prefix backend install"
+  }
+}

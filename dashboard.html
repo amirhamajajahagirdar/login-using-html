@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard — Logged In</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: 'Poppins', sans-serif;
+      }
+
+      body {
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+        background: linear-gradient(90deg, #e2e2e2, #c9d6ff);
+        color: #333;
+      }
+
+      .dashboard-card {
+        width: 100%;
+        max-width: 560px;
+        background: #fff;
+        border-radius: 30px;
+        box-shadow: 0 0 30px rgba(0, 0, 0, 0.2);
+        padding: 40px;
+        text-align: center;
+      }
+
+      .badge {
+        display: inline-block;
+        padding: 6px 14px;
+        border-radius: 999px;
+        background: #eef2ff;
+        color: #4f6ef7;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 16px;
+      }
+
+      h1 {
+        font-size: 32px;
+        font-weight: 700;
+        color: #333;
+        margin-bottom: 8px;
+      }
+
+      .subtitle {
+        font-size: 15px;
+        color: #666;
+        margin-bottom: 28px;
+      }
+
+      .info-box {
+        background: #f5f7ff;
+        border-radius: 14px;
+        padding: 20px;
+        text-align: left;
+        margin-bottom: 28px;
+      }
+
+      .info-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 8px 0;
+        border-bottom: 1px solid #e5e9f5;
+        font-size: 14px;
+      }
+
+      .info-row:last-child {
+        border-bottom: none;
+      }
+
+      .info-label {
+        font-weight: 600;
+        color: #555;
+      }
+
+      .info-value {
+        color: #333;
+        word-break: break-word;
+        text-align: right;
+      }
+
+      .actions {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .logout-btn,
+      .delete-btn {
+        width: 100%;
+        height: 48px;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+        user-select: none;
+        -webkit-user-select: none;
+        touch-action: none;
+      }
+
+      .logout-btn {
+        background: #7494ec;
+        color: #fff;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        transition: opacity 0.2s;
+      }
+
+      .logout-btn:hover {
+        opacity: 0.92;
+      }
+
+      .delete-btn {
+        background: #fee2e2;
+        color: #b91c1c;
+        border: 1.5px solid #fca5a5;
+      }
+
+      .delete-btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      .delete-progress {
+        position: absolute;
+        left: 0;
+        top: 0;
+        height: 100%;
+        width: 0%;
+        background: rgba(220, 38, 38, 0.25);
+        pointer-events: none;
+      }
+
+      .delete-label {
+        position: relative;
+        z-index: 1;
+      }
+
+      .logout-btn:focus-visible,
+      .delete-btn:focus-visible,
+      .undo-btn:focus-visible {
+        outline: 2px solid #7494ec;
+        outline-offset: 2px;
+      }
+
+      /* Bottom 3-second Undo Bar */
+      .undo-toast {
+        position: fixed;
+        bottom: 24px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #1f2937;
+        color: #fff;
+        padding: 14px 20px;
+        border-radius: 12px;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        z-index: 1000;
+        min-width: 300px;
+        max-width: calc(100vw - 32px);
+      }
+
+      .undo-toast[hidden] {
+        display: none;
+      }
+
+      .undo-text {
+        font-size: 14px;
+        flex: 1;
+      }
+
+      .undo-btn {
+        background: #7494ec;
+        color: #fff;
+        border: none;
+        border-radius: 6px;
+        padding: 8px 14px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="dashboard-card" id="dashboard" hidden>
+      <span class="badge">Authenticated Session</span>
+      <h1>Welcome, <span id="user-name">User</span>!</h1>
+      <p class="subtitle">This is a placeholder logged-in page ready to customize for your project.</p>
+
+      <div class="info-box">
+        <div class="info-row">
+          <span class="info-label">User ID</span>
+          <span class="info-value" id="user-id">—</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Email</span>
+          <span class="info-value" id="user-email">—</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Member Since</span>
+          <span class="info-value" id="user-created">—</span>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="logout-btn" id="logout-btn">Logout</button>
+        <button type="button" class="delete-btn" id="delete-btn">
+          <span class="delete-progress" id="delete-progress"></span>
+          <span class="delete-label" id="delete-label">Hold 5s to Delete Account</span>
+        </button>
+      </div>
+    </main>
+
+    <div class="undo-toast" id="undo-toast" role="status" aria-live="polite" hidden>
+      <span class="undo-text" id="undo-text">Deleting account in 3s...</span>
+      <button type="button" class="undo-btn" id="undo-btn">Undo</button>
+    </div>
+
+    <script>
+      const API_BASE =
+        window.AUTH_API_BASE ||
+        (window.location.protocol === 'file:' ||
+        ((window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') &&
+          window.location.port !== '3001')
+          ? 'http://localhost:3001/api'
+          : '/api');
+
+      const HOLD_DURATION_MS = 5000;
+      const UNDO_DURATION_SEC = 3;
+
+      const deleteBtn = document.getElementById('delete-btn');
+      const deleteProgress = document.getElementById('delete-progress');
+      const deleteLabel = document.getElementById('delete-label');
+      const undoToast = document.getElementById('undo-toast');
+      const undoText = document.getElementById('undo-text');
+      const undoBtn = document.getElementById('undo-btn');
+
+      let holdRaf = null;
+      let holdStart = 0;
+      let undoInterval = null;
+
+      async function loadSession() {
+        try {
+          const res = await fetch(`${API_BASE}/me`, { credentials: 'include' });
+          if (!res.ok) {
+            window.location.replace('index.html');
+            return;
+          }
+          const data = await res.json();
+          if (!data.success || !data.user) {
+            window.location.replace('index.html');
+            return;
+          }
+
+          document.getElementById('user-name').textContent = data.user.name;
+          document.getElementById('user-id').textContent = `#${data.user.id}`;
+          document.getElementById('user-email').textContent = data.user.email;
+          document.getElementById('user-created').textContent = data.user.created_at || 'Just now';
+          document.getElementById('dashboard').hidden = false;
+        } catch {
+          window.location.replace('index.html');
+        }
+      }
+
+      document.getElementById('logout-btn').addEventListener('click', async () => {
+        try {
+          await fetch(`${API_BASE}/logout`, {
+            method: 'POST',
+            credentials: 'include'
+          });
+        } finally {
+          window.location.replace('index.html');
+        }
+      });
+
+      function cancelHold(wasReleasedEarly) {
+        if (holdRaf) {
+          cancelAnimationFrame(holdRaf);
+          holdRaf = null;
+        }
+        deleteProgress.style.width = '0%';
+        deleteLabel.textContent = wasReleasedEarly ? 'Cancelled — Hold 5s to Delete Account' : 'Hold 5s to Delete Account';
+      }
+
+      function startHold() {
+        if (deleteBtn.disabled || holdRaf) return;
+        holdStart = performance.now();
+
+        function step(now) {
+          const elapsed = now - holdStart;
+          const pct = Math.min(100, (elapsed / HOLD_DURATION_MS) * 100);
+          const remainingSec = Math.ceil((HOLD_DURATION_MS - elapsed) / 1000);
+          deleteProgress.style.width = `${pct}%`;
+
+          if (elapsed >= HOLD_DURATION_MS) {
+            holdRaf = null;
+            deleteProgress.style.width = '0%';
+            deleteLabel.textContent = 'Hold 5s to Delete Account';
+            triggerUndoCountdown();
+            return;
+          }
+
+          deleteLabel.textContent = `Keep holding... ${remainingSec}s`;
+          holdRaf = requestAnimationFrame(step);
+        }
+
+        holdRaf = requestAnimationFrame(step);
+      }
+
+      function triggerUndoCountdown() {
+        deleteBtn.disabled = true;
+        let remaining = UNDO_DURATION_SEC;
+        undoText.textContent = `Deleting account in ${remaining}s...`;
+        undoToast.hidden = false;
+
+        undoInterval = setInterval(async () => {
+          remaining -= 1;
+          if (remaining > 0) {
+            undoText.textContent = `Deleting account in ${remaining}s...`;
+            return;
+          }
+
+          clearInterval(undoInterval);
+          undoInterval = null;
+          undoToast.hidden = true;
+
+          try {
+            const res = await fetch(`${API_BASE}/account`, {
+              method: 'DELETE',
+              credentials: 'include'
+            });
+            if (res.ok) {
+              window.location.replace('index.html');
+            } else {
+              deleteBtn.disabled = false;
+              deleteLabel.textContent = 'Delete failed — Hold 5s to Retry';
+            }
+          } catch {
+            deleteBtn.disabled = false;
+            deleteLabel.textContent = 'Connection error — Hold 5s to Retry';
+          }
+        }, 1000);
+      }
+
+      undoBtn.addEventListener('click', () => {
+        if (undoInterval) {
+          clearInterval(undoInterval);
+          undoInterval = null;
+        }
+        undoToast.hidden = true;
+        deleteBtn.disabled = false;
+        deleteLabel.textContent = 'Deletion Undone — Hold 5s to Delete Account';
+      });
+
+      deleteBtn.addEventListener('pointerdown', startHold);
+      deleteBtn.addEventListener('pointerup', () => { if (holdRaf) cancelHold(true); });
+      deleteBtn.addEventListener('pointerleave', () => { if (holdRaf) cancelHold(true); });
+      deleteBtn.addEventListener('pointercancel', () => { if (holdRaf) cancelHold(true); });
+      deleteBtn.addEventListener('keydown', (e) => {
+        if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) {
+          e.preventDefault();
+          startHold();
+        }
+      });
+      deleteBtn.addEventListener('keyup', (e) => {
+        if ((e.key === ' ' || e.key === 'Enter') && holdRaf) {
+          cancelHold(true);
+        }
+      });
+
+      loadSession();
+    </script>
+  </body>
+</html>

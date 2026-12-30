@@ -101,6 +101,38 @@ body {
   pointer-events: none;
 }
 
+.input-group .toggle-password {
+  position: absolute;
+  right: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  padding: 0;
+  color: #888;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.input-group .toggle-password:hover {
+  color: #333;
+}
+
+.input-group input:focus-visible,
+.submit-btn:focus-visible,
+.forgot-password:focus-visible,
+.toggle-password:focus-visible {
+  outline: 2px solid #7494ec;
+  outline-offset: 2px;
+}
+
+.toggle-btn:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
 /* Forgot Password Link */
 .forgot-password {
   display: block;
